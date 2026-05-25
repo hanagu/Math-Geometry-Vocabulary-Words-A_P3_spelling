@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geometry Vocabulary Spelling Practice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 밑줄을 없애고 가독성이 좋은 소프트 하이라이트 배경으로 변경 */
+    .def-keyword {
+      color: #4f46e5;
+      font-weight: 800;
+      background-color: #e0e7ff;
+      padding: 0.125rem 0.375rem;
+      border-radius: 0.375rem;
+    }
+    /* 틀린 글자 흔들리는 애니메이션 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.15s ease-in-out 2;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 select-none">
+
+  <div class="fixed top-4 right-4 z-[9999] group flex flex-col items-end">
+    <div class="bg-orange-500 text-white font-bold text-sm sm:text-base px-4 py-2 rounded-full shadow-md cursor-help opacity-90 group-hover:opacity-100 transition-opacity flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+      © Ms. Hana
+    </div>
+    
+    <div class="mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 text-sm text-slate-600 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform scale-95 group-hover:scale-100 origin-top-right">
+      <h3 class="font-black text-slate-800 text-base mb-2 border-b border-slate-100 pb-2">© Hana (Hyuna) Gu</h3>
+      <ul class="space-y-2 mb-4 text-xs sm:text-sm">
+        <li class="flex items-start gap-2">
+          <span class="text-green-500 font-bold">✓</span>
+          <span>Free for <b>student self-study</b> and practice.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-red-500 font-bold">✗</span>
+          <span><b>Classroom use by other educators</b> requires explicit permission.</span>
+        </li>
+      </ul>
+      <div class="pt-3 border-t border-slate-100 text-xs sm:text-sm bg-slate-50 p-3 rounded-lg">
+        <p class="font-bold text-slate-700 mb-1">Need more levels or topics?</p>
+        <p>Contact for full access & licensing:<br>
+          <a href="mailto:hanagu.teaching@gmail.com" class="text-blue-600 font-bold hover:underline break-all">hanagu.teaching@gmail.com</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-grow flex flex-col items-center justify-center p-4">
+    <div id="modeBadge" class="hidden mb-3 px-4 py-1.5 bg-rose-500 text-white font-black text-xs sm:text-sm rounded-full shadow-sm animate-pulse tracking-wide">
+      ⚠️ REVIEW MODE: Must correct 5 incorrect words to resume!
+    </div>
+
+    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 relative mt-4">
+      
+      <div class="absolute top-4 left-4 flex items-center gap-3">
+        <button id="ttsBtn" onclick="speakCurrentWord()" class="p-3 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 active:scale-95 rounded-xl transition-all shadow-sm flex items-center justify-center" title="Listen Word">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <span id="questionPron" class="text-sm font-bold text-slate-400 italic bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200"></span>
+      </div>
+
+      <div class="text-right text-xs font-bold text-slate-400 tracking-wider mb-2 flex flex-col items-end gap-0.5" id="quizProgress">
+        <div>REMAINING: 69 | SCORE: 0</div>
+        <div class="text-rose-400 font-semibold text-[11px]" id="reviewCounter">INCORRECT BOX: 0 / 5</div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-100 rounded-2xl p-6 mb-8 text-center mt-6">
+        <span class="text-xs font-bold text-indigo-400 tracking-widest block mb-4 uppercase">Spelling Practice</span>
+        
+        <div id="englishDef" class="text-indigo-950 text-xl sm:text-2xl font-extrabold leading-relaxed max-w-3xl mx-auto mb-6 border-b border-dashed border-slate-200 pb-5"></div>
+
+        <div class="flex flex-col gap-2 max-w-2xl mx-auto text-left sm:text-center">
+          <div class="text-blue-600 font-semibold text-base sm:text-lg"><span class="inline-block bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded font-black mr-2">KR</span><span id="meaningKr"></span></div>
+          <div class="text-rose-600 font-semibold text-base sm:text-lg"><span class="inline-block bg-rose-100 text-rose-700 text-xs px-2 py-0.5 rounded font-black mr-2">CN</span><span id="meaningCn"></span></div>
+          <div class="text-emerald-600 font-semibold text-base sm:text-lg"><span class="inline-block bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded font-black mr-2">JP</span><span id="meaningJp"></span></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center items-center gap-y-4 gap-x-2 my-8" id="spellingGridContainer">
+        </div>
+
+      <div class="mt-8 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 min-h-[60px]">
+        <div id="feedbackMessage" class="text-base font-bold transition-all duration-200"></div>
+        <div class="flex gap-2">
+          <button id="checkBtn" onclick="checkSpelling()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm rounded-xl shadow-md transition-all active:scale-95">
+            CHECK ANSWER (Enter)
+          </button>
+          <button id="nextBtn" onclick="generateQuestion()" class="hidden px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-xl shadow-md transition-all active:scale-95">
+            NEXT WORD →
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // 69개의 완전한 기하학 단어 데이터 리스트
+    const quizData = [
+      { word: "geometry", pron: "/dʒiˈɒmətri/", def: "The study of <span class='def-keyword'>shapes</span>, sizes, and <span class='def-keyword'>space</span>.", kr: "기하 / 도형 | 도형과 공간을 연구하는 수학", cn: "几何 (jǐ hé) | 研究图形和空间的数学", jp: "幾何 (きか) | 図形や空間を研究する数学" },
+      { word: "shape", pron: "/ʃeɪp/", def: "The outer <span class='def-keyword'>form</span> or outline of something.", kr: "도형 | 사물의 겉모양이나 윤곽", cn: "图形 (tú xíng) | 事物的外形或轮廓", jp: "図形 (ずけい) | 物の外側の形や輪郭" },
+      { word: "line", pron: "/laɪn/", def: "A straight path that goes on <span class='def-keyword'>forever</span> in both directions.", kr: "선 | 양쪽으로 끝없이 뻗어가는 곧은 선", cn: "线 (xiàn) | 向两端无限延伸的直的路径", jp: "線 (せん) | 両方向にどこまでも伸びるまっすぐな道" },
+      { word: "line segment", pron: "/laɪn ˈsɛɡmənt/", def: "A part of a line with <span class='def-keyword'>two endpoints</span>.", kr: "선분 | 두 개의 끝점이 있는 선의 일부분", cn: "线段 (xiàn duàn) | 有两个端点的一段线", jp: "线分 (せんぶん) | 2つの端点がある線の一部" },
+      { word: "ray", pron: "/reɪ/", def: "A line that starts at <span class='def-keyword'>one point</span> and goes on forever.", kr: "반직선 | 한 점에서 시작해 한쪽으로만 끝없이 뻗는 선", cn: "射线 (shè xiàn) | 从一点开始无限延伸的线", jp: "半直線 (はんちょくせん) | 1点から始まり無限に伸びる線" },
+      { word: "point", pron: "/pɔɪnt/", def: "An <span class='def-keyword'>exact location</span> in space, usually shown as a dot.", kr: "점 | 공간의 정확한 위치 (보통 점으로 표시)", cn: "点 (diǎn) | 空间中的准确位置", jp: "点 (てん) | 空間の正確な位置" },
+      { word: "vertex / vertices", pron: "/ˈvɜːrtɛks/", def: "The <span class='def-keyword'>corner</span> where two or more lines meet.", kr: "꼭짓점 | 선들이 만나는 모서리", cn: "顶点 (dǐng diǎn) | 线相交的角", jp: "頂点 (ちょうてん) | 線が交わる角" },
+      { word: "edge", pron: "/ɛdʒ/", def: "The straight line where two <span class='def-keyword'>faces</span> of a 3D shape meet.", kr: "모서리 | 입체도형의 면과 면이 만나는 선", cn: "棱 / 边 (léng / biān) | 3D图形两个面相交的线", jp: "辺 (へん) | 立体図形の面と面が交わる線" },
+      { word: "face", pron: "/feɪs/", def: "A <span class='def-keyword'>flat surface</span> on a 3D solid shape.", kr: "면 | 입체도형의 평평한 표면", cn: "面 (miàn) | 3D立体图形上平坦的表面", jp: "面 (めん) | 立体図形の平らな表面" },
+      { word: "curve", pron: "/kɜːrv/", def: "A line that <span class='def-keyword'>bends</span> smoothly.", kr: "곡선 | 부드럽게 굽은 선", cn: "曲线 (qū xiàn) | 平滑弯曲的线", jp: "曲線 (きょくせん) | なめらかに曲가った線" },
+      { word: "surface", pron: "/ˈsɜːrfɪs/", def: "The <span class='def-keyword'>outside layer</span> or top of an object.", kr: "표면 | 물체의 겉 부분이나 가장 윗부분", cn: "表面 (biǎo miàn) | 物体的外层或顶部", jp: "表面 (ひょうめん) | 物の外側や一番上の部分" },
+      { word: "symmetry", pron: "/ˈsɪmɪtri/", def: "When two sides of a shape <span class='def-keyword'>match perfectly</span>.", kr: "대칭 | 도형의 양쪽이 완벽하게 똑같은 것", cn: "对称 (duì chèn) | 形状的两侧完美匹配", jp: "対称 (たいしょう) | 図形の両側が完全に一致すること" },
+      { word: "line of symmetry", pron: "/laɪn ɒv ˈsɪmɪtri/", def: "The imaginary line that <span class='def-keyword'>divides</span> a shape into two matching halves.", kr: "대칭선 | 도형을 반으로 똑같이 나누는 선", cn: "对称轴 (duì chèn zhóu) | 将形状分成两半的线", jp: "対称の線 (たいしょうのせん) | 図形を半分に分ける線" },
+      { word: "pattern", pron: "/ˈpætərn/", def: "Shapes or numbers that <span class='def-keyword'>repeat</span> in a rule.", kr: "패턴 | 규칙적으로 반복되는 모양이나 숫자", cn: "图案 / 规律 (tú àn) | 按规则重复的形状或数字", jp: "パターン | 規則的に繰り返される形や数字" },
+      { word: "tessellation", pron: "/ˌtɛsəˈleɪʃən/", def: "A pattern of shapes that fit together with <span class='def-keyword'>no gaps</span>.", kr: "테셀레이션 (빈틈없는 무늬) | 빈틈이나 겹침 없이 평면을 채우는 무늬", cn: "镶嵌图案 (xiāng qiàn tú àn) | 没有缝隙拼接在一起的图案", jp: "テセレーション | 隙間なく平面を敷き詰める模様" },
+      { word: "parallel lines", pron: "/ˈpærəlɛl laɪnz/", def: "Lines that never touch and stay the <span class='def-keyword'>same distance</span> apart.", kr: "평행선 | 절대 만나지 않는 두 직선", cn: "平行线 (píng xíng xiàn) | 永远不会相交的线", jp: "平行線 (へいこうせん) | 決して交わらない線" },
+      { word: "perpendicular lines", pron: "/ˌpɜːrpənˈdɪkjʊlər laɪnz/", def: "Lines that cross to make a <span class='def-keyword'>perfect 90° corner</span>.", kr: "수직선 | 90도(직각)로 교차하는 두 선", cn: "垂直线 (chuí zhí xiàn) | 交叉形成90度角的线", jp: "垂線 (すいせん) | 90度で交わる線" },
+      { word: "intersecting lines", pron: "/ˌɪntərˈsɛktɪŋ laɪnz/", def: "Lines that <span class='def-keyword'>cross</span> each other at a point.", kr: "교차선 | 한 점에서 만나는(교차하는) 선들", cn: "相交线 (xiāng jiāo xiàn) | 在一点相交的线", jp: "交わる線 (まじわるせん) | 1点で交差する線" },
+      { word: "angle", pron: "/ˈæŋɡəl/", def: "The space between two lines that meet at a <span class='def-keyword'>vertex</span>.", kr: "각 | 두 선이 한 꼭짓점에서 만나 이루는 공간", cn: "角 (jiǎo) | 两条线相交形成的空间", jp: "角 (かく) | 2つの線が交わってできる空間" },
+      { word: "right angle", pron: "/raɪt ˈæŋɡəl/", def: "An angle that is exactly <span class='def-keyword'>90 degrees</span>.", kr: "직각 | 정확히 90도인 각", cn: "直角 (zhí jiǎo) | 正好90度的角", jp: "直角 (ちょっかく) | ぴったり90度の角" },
+      { word: "acute angle", pron: "/əˈkjuːt ˈæŋɡəl/", def: "An angle that is <span class='def-keyword'>smaller</span> than a right angle.", kr: "예각 | 직각(90도)보다 작은 각", cn: "锐角 (ruì jiǎo) | 小于直角的角", jp: "鋭角 (えいかく) | 直角より小さい角" },
+      { word: "obtuse angle", pron: "/əbˈtjuːs ˈæŋɡəl/", def: "An angle that is <span class='def-keyword'>wider</span> than a right angle.", kr: "둔각 | 직각(90도)보다 크고 180도보다 작은 각", cn: "钝角 (dùn jiǎo) | 大于直角的角", jp: "钝角 (どんかく) | 直角より大きい角" },
+      { word: "straight angle", pron: "/streɪt ˈæŋɡəl/", def: "An angle that makes a <span class='def-keyword'>straight line</span> (180 degrees).", kr: "평각 | 180도로 평평한 직선을 이루는 각", cn: "平角 (píng jiǎo) | 形成直선의 角 (180度)", jp: "平角 (へいかく) | 180度で直線になる角" },
+      { word: "reflex angle", pron: "/ˈriːflɛks ˈæŋɡəl/", def: "An angle that is <span class='def-keyword'>bigger than 180</span> degrees.", kr: "우각 | 180도보다 큰 각", cn: "优角 (yōu jiǎo) | 大于180度的角", jp: "優角 (ゆうかく) | 180度より大きい角" },
+      { word: "degree", pron: "/dɪˈɡriː/", def: "A unit used to measure the <span class='def-keyword'>size of an angle</span>.", kr: "도 (각도 단위) | 각도의 크기를 재는 단위", cn: "度 (dù) | 测量角度의 单位", jp: "度 (ど) | 角度の大きさを測る単位" },
+      { word: "circle", pron: "/ˈsɜːrkəl/", def: "A perfectly round shape with <span class='def-keyword'>no corners</span>.", kr: "원 | 모서리가 없는 완벽하게 둥근 도형", cn: "圆形 (yuán xíng) | 没有角的完美圆形", jp: "円 (えん) | 角のない完全に丸い図形" },
+      { word: "triangle", pron: "/ˈtraɪæŋɡəl/", def: "A polygon with <span class='def-keyword'>3 sides</span> and 3 angles.", kr: "삼각형 | 3개의 변과 각을 가진 도형", cn: "三角形 (sān jiǎo xíng) | 有3条边和3个角的图形", jp: "三角形 (さんかくけい) | 3つの辺と角を持つ図形" },
+      { word: "square", pron: "/skwɛər/", def: "A shape with <span class='def-keyword'>4 equal sides</span> and 4 right angles.", kr: "정사각형 | 네 변의 길이가 같고 네 각이 직각인 도형", cn: "正方形 (zhèng fāng xíng) | 有4条相等的边和4个直角的图形", jp: "正方形 (せいほうけい) | 4つの辺が等しく、4つの角が直角의 図形" },
+      { word: "rectangle", pron: "/ˈrɛktæŋɡəl/", def: "A shape with 4 sides and <span class='def-keyword'>4 right angles</span>.", kr: "직사각형 | 네 각이 모두 직각인 사각형", cn: "长方形 (cháng fāng xíng) | 有4个直角的四边形", jp: "長方形 (ちょうほうけい) | 4つの角がすべて直角의 四角形" },
+      { word: "rhombus", pron: "/ˈrɒmbəs/", def: "A 4-sided shape with <span class='def-keyword'>equal sides</span> (slanted).", kr: "마름모 | 네 변의 길이가 모두 같은 사각형", cn: "菱形 (líng xíng) | 4条边都相等的四边形", jp: "ひし形 (ひしがた) | 4つの辺の長さ가すべて同じ四角形" },
+      { word: "parallelogram", pron: "/ˌpærəˈlɛləɡræm/", def: "A 4-sided shape with <span class='def-keyword'>parallel</span> opposite sides.", kr: "평행사변형 | 마주보는 두 쌍의 변이 평행한 사각형", cn: "平行四边形 (píng xíng sì biān xíng) | 对边平行的四边形", jp: "平行四辺形 (へいこうしへんけい) | 向かい合う2組의 辺が平行な四角形" },
+      { word: "trapezoid", pron: "/ˈtræpɪzɔɪd/", def: "A 4-sided shape with only <span class='def-keyword'>one pair</span> of parallel sides.", kr: "사다리꼴 | 한 쌍의 마주보는 변만 평행한 사각형", cn: "梯形 (tī xíng) | 只有一对平行边的四边形", jp: "台形 (だいけい) | 1組의 向かい合う辺だけが平行な四角形" },
+      { word: "kite", pron: "/kaɪt/", def: "A 4-sided shape with two pairs of <span class='def-keyword'>equal adjacent</span> sides.", kr: "연꼴 | 이웃한 두 쌍의 변의 길이가 같은 사각형", cn: "风筝形 (fēng zhēng xíng) | 有两对相邻边相等的四边形", jp: "凧形 (たこがた) | 隣り合う2組의 辺の長さが等しい四角形" },
+      { word: "pentagon", pron: "/ˈpɛntəɡɒn/", def: "A polygon with <span class='def-keyword'>5 sides</span>.", kr: "오각형 | 5개의 변을 가진 다각형", cn: "五边形 (wǔ biān xíng) | 有5条边的多边形", jp: "五角形 (ごかくけい) | 5つの辺を持つ多角形" },
+      { word: "hexagon", pron: "/ˈhɛksəɡɒn/", def: "A polygon with <span class='def-keyword'>6 sides</span>.", kr: "육각형 | 6개의 변을 가진 다각형", cn: "六边形 (liù biān xíng) | 有6条边的多边形", jp: "六角形 (ろっかくけい) | 6つの辺を持つ多角形" },
+      { word: "heptagon", pron: "/ˈhɛptəɡɒn/", def: "A polygon with <span class='def-keyword'>7 sides</span>.", kr: "칠각형 | 7개의 변을 가진 다각형", cn: "七边形 (qī biān xíng) | 有7条边的多边形", jp: "七角形 (ななかくけい) | 7つの辺を持つ多角形" },
+      { word: "octagon", pron: "/ˈɒktəɡɒn/", def: "A polygon with <span class='def-keyword'>8 sides</span>.", kr: "팔각형 | 8개의 변을 가진 다각형", cn: "八边形 (bā biān xíng) | 有8条边的多边形", jp: "八角形 (ハッカクケイ) | 8つの辺を持つ多角形" },
+      { word: "nonagon", pron: "/ˈnɒnəɡɒn/", def: "A polygon with <span class='def-keyword'>9 sides</span>.", kr: "구각형 | 9개의 변을 가진 다각형", cn: "九边形 (jiǔ biān xíng) | 有9条边的多边形", jp: "九角形 (きゅうかくけい) | 9つの辺を持つ多角形" },
+      { word: "decagon", pron: "/ˈdɛkəɡɒn/", def: "A polygon with <span class='def-keyword'>10 sides</span>.", kr: "십각형 | 10개의 변을 가진 다각형", cn: "十边形 (shí biān xíng) | 有10条边的多边形", jp: "十角形 (じゅうかくけい) | 10의 辺を持つ多角形" },
+      { word: "polygon", pron: "/ˈpɒlɪɡɒn/", def: "A closed 2D shape with <span class='def-keyword'>straight sides</span>.", kr: "다각형 | 직선으로 둘러싸인 평면 도형", cn: "多边形 (duō biān xíng) | 由直线围成的封闭2D图形", jp: "多角形 (たかくけい) | 直線で囲まれた平面図形" },
+      { word: "quadrilateral", pron: "/ˌkwɒdrɪˈlætərəl/", def: "Any polygon with exactly <span class='def-keyword'>4 sides</span>.", kr: "사각형 | 4개의 변을 가진 다각형", cn: "四边形 (sì biān xíng) | 有4条边的多边形", jp: "四角形 (しかくけい) | 4つの辺を持つ多角形" },
+      { word: "3d shape / solid figure", pron: "/ˈθriː diː ʃeɪp/", def: "A shape that is not flat; it takes up <span class='def-keyword'>space</span>.", kr: "입체도형 | 공간을 차지하는 입체적인 도형", cn: "立体图形 (lì tǐ tú xíng) | 占据空间的非平坦图形", jp: "立体図形 (りったいずけい) | 空間を占める立体적인 図形" },
+      { word: "cube", pron: "/kjuːb/", def: "A 3D shape with <span class='def-keyword'>6 equal square faces</span>.", kr: "정육면체 | 크기가 같은 6개의 정사각형 면으로 된 입체도형", cn: "正方体 (zhèng fāng tǐ) | 有6个相等正方形面的3D图形", jp: "立方体 (りっぽうたい) | 大きさが同じ6つの正方形の面を持つ立体" },
+      { word: "rectangular prism", pron: "/rɛkˈtæŋɡjʊlər ˈprɪzəm/", def: "A 3D shape with <span class='def-keyword'>6 rectangular faces</span>.", kr: "직육면체 | 6개의 직사각형 면으로 된 입체도형", cn: "长方体 (cháng fāng tǐ) | 有6个长方形面的3D图形", jp: "直方体 (ちょくほうたい) | 6つの長方形의 面を持つ立体" },
+      { word: "sphere", pron: "/sfɪər/", def: "A perfectly <span class='def-keyword'>round</span> 3D shape.", kr: "구 | 공처럼 완벽하게 둥근 입체도형", cn: "球体 (qiú tǐ) | 完美的圆形3D图形", jp: "球 (きゅう) | ボールのように完全に丸い立体" },
+      { word: "cylinder", pron: "/ˈsɪlɪndər/", def: "A 3D shape with <span class='def-keyword'>2 circular ends</span>.", kr: "원기둥 | 위아래가 원 모양인 기둥 모양의 입체도형", cn: "圆柱体 (yuán zhù tǐ) | 有两个圆形底面的3D图形", jp: "円柱 (えんちゅう) | 上下が円의 形をした柱のような立体" },
+      { word: "cone", pron: "/koʊn/", def: "A 3D shape with a circular base and a <span class='def-keyword'>point</span>.", kr: "원뿔 | 밑면이 원이고 끝이 뾰족한 입체도형", cn: "圆锥体 (yuán zhuī tǐ) | 有圆形底面和尖顶的3D图形", jp: "円すい (えんすい) | 底面が円で先がと가った立体" },
+      { word: "pyramid", pron: "/ˈpɪrəmɪd/", def: "A 3D shape with a polygon base and <span class='def-keyword'>triangular faces</span>.", kr: "각뿔 | 다각형 밑면과 뾰족하게 모이는 삼각형 옆면을 가진 입체도형", cn: "棱锥 (léng zhuī) | 有多边形底面和三角形侧面的3D图形", jp: "角すい (かくすい) | 多角形の底面と三角形の側面を持つ立体" },
+      { word: "triangular prism", pron: "/traɪˈæŋɡjʊlər ˈprɪzəm/", def: "A 3D shape with <span class='def-keyword'>2 triangular bases</span>.", kr: "삼각기둥 | 밑면이 삼각형인 기둥 모양의 입체도형", cn: "三棱柱 (sān léng zhù) | 有两个三角形底面的3D图形", jp: "三角柱 (さんかくちゅう) | 底面が三角形の柱のような立体" },
+      { word: "hemisphere", pron: "/ˈhɛmɪsfɪər/", def: "Exactly <span class='def-keyword'>half of a sphere</span>.", kr: "반구 | 구(공 모양)를 반으로 자른 모양", cn: "半球 (bàn qiú) | 球体的一半", jp: "半球 (はんきゅう) | 球를 半分에 切った形" },
+      { word: "side", pron: "/saɪd/", def: "One of the <span class='def-keyword'>straight lines</span> that make a 2D shape.", kr: "변 | 2D 도형을 이루는 곧은 선 하나", cn: "边 (biān) | 构成2D图形的直线之一", jp: "辺 (へん) | 2D図形を作るまっすぐな線" },
+      { word: "length", pron: "/lɛŋθ/", def: "How <span class='def-keyword'>long</span> something is from end to end.", kr: "길이 | 물건의 한 끝에서 다른 끝까지의 거리", cn: "长度 (cháng dù) | 物体从一端到另一端的距离", jp: "長さ (ながさ) | 物の端から端までの距離" },
+      { word: "width", pron: "/wɪdθ/", def: "How <span class='def-keyword'>wide</span> something is from side to side.", kr: "너비 / 폭 | 물건의 가로 폭", cn: "宽度 (kuān dù) | 物体从一边到另一边的距离", jp: "幅 (はば) | 物の横の長さ" },
+      { word: "height", pron: "/haɪt/", def: "How <span class='def-keyword'>tall</span> something is from bottom to top.", kr: "높이 | 물건의 바닥에서 꼭대기까지의 길이", cn: "高度 (gāo dù) | 物体从底到顶의 距离", jp: "高さ (たかさ) | 底から一番上までの長さ" },
+      { word: "corner", pron: "/ˈkɔːrnər/", def: "The place where two lines or sides <span class='def-keyword'>meet</span>.", kr: "모서리 / 꼭짓점 | 선이나 면이 만나는 뾰족한 곳", cn: "角 (jiǎo) | 两条线相交的地方", jp: "角 (かど) | 线や面が交わる所" },
+      { word: "equal sides", pron: "/ˈiːkwəl saɪdz/", def: "Sides that have the exact <span class='def-keyword'>same length</span>.", kr: "같은 길이의 변 | 길이가 완전히 똑같은 변들", cn: "等边 (děng biān) | 长度完全相同的边", jp: "等しい辺 (ひとしいへん) | 長さが完全に同じ辺" },
+      { word: "equal angles", pron: "/ˈiːkwəl ˈæŋɡəlz/", def: "Angles that have the exact <span class='def-keyword'>same size</span>.", kr: "같은 크기의 각 | 크기(각도)가 완전히 똑같은 각들", cn: "等角 (děng jiǎo) | 大小完全相同的角", jp: "等しい角 (ひとしいかく) | 大きさが完全に同じ角" },
+      { word: "opposite sides", pron: "/ˈɒpəzɪt saɪdz/", def: "Sides that are <span class='def-keyword'>across</span> from each other.", kr: "마주보는 변 | 서로 건너편에 마주보고 있는 변", cn: "对边 (duì biān) | 彼此相对的边", jp: "向かい合う辺 (むかいあうへん) | 向かい側にある辺" },
+      { word: "congruent", pron: "/ˈkɒŋɡruənt/", def: "Exactly the same <span class='def-keyword'>size and shape</span>.", kr: "합동인 | 크기와 모양이 완전히 똑같은", cn: "全等的 (quán deng de) | 大小和形状完全相同的", jp: "合同な (ごうどうな) | 大きさも形も完全に同じ" },
+      { word: "similar", pron: "/ˈsɪmɪlər/", def: "The same shape, but <span class='def-keyword'>different size</span>.", kr: "닮은 | 모양은 같지만 크기는 다른", cn: "相似的 (xiāng sì de) | 形状相同但大小不同的", jp: "相似 (そうじ) | 形は同じだが大きさが違う" },
+      { word: "regular polygon", pron: "/ˈrɛɡjʊlər ˈpɒlɪɡɒn/", def: "A polygon with all equal sides and <span class='def-keyword'>equal angles</span>.", kr: "정다각형 | 모든 변의 길이와 각의 크기가 같은 다각형", cn: "正多边形 (zhèng duō biān xíng) | 所有边和角都相等的多边形", jp: "正多角形 (せいたかくけい) | 全ての辺と角が等しい多角形" },
+      { word: "irregular polygon", pron: "/ɪˈrɛɡjʊlər ˈpɒlɪɡɒn/", def: "A polygon with sides and angles that are <span class='def-keyword'>not equal</span>.", kr: "비정다각형 | 변의 길이나 각의 크기가 제각각인 다각형", cn: "不规则多边形 (bù guī zé duō biān xíng) | 边和角不相等的多边形", jp: "不規則多角形 (ふきそくたかくけい) | 辺や角가バラバラな多角形" },
+      { word: "perimeter", pron: "/pəˈrɪmɪtər/", def: "The distance <span class='def-keyword'>around</span> the outside of a shape.", kr: "둘레 | 도형의 테두리 전체 길이", cn: "周长 (zhōu cháng) | 形状外围的距离", jp: "周りの長さ (まわりのながさ) | 図形の縁의 全体の長さ" },
+      { word: "area", pron: "/ˈɛəriə/", def: "The amount of <span class='def-keyword'>flat space inside</span> a 2D shape.", kr: "넓이 | 2D 도형 안쪽의 평평한 공간의 크기", cn: "面积 (miàn jī) | 2D图形内部의 平坦空间大小", jp: "面積 (めんせき) | 平面図形の内側の広さ" },
+      { word: "volume", pron: "/ˈvɒljuːm/", def: "The amount of <span class='def-keyword'>space inside</span> a 3D shape.", kr: "부피 | 3D 입체도형 안의 공간 크기", cn: "体积 (tǐ jī) | 3D图形内部的空间大小", jp: "体積 (たいせき) | 立体図形の内側の空間の大きさ" },
+      { word: "surface area", pron: "/ˈsɜːrfɪs ˈɛəriə/", def: "The total area of the <span class='def-keyword'>outside faces</span> of a 3D shape.", kr: "겉넓이 | 입체도형의 겉면 전체의 넓이 합", cn: "表面积 (biǎo miàn jī) | 3D图形外部表面的总面积", jp: "表面積 (ひょうめんせき) | 立体図形の外側の面全体の面積" },
+      { word: "unit square", pron: "/ˈjuːnɪt skwɛər/", def: "A square with sides of length <span class='def-keyword'>1</span>.", kr: "단위 정사각형 | 각 변의 길이가 1인 정사각형", cn: "单位正方形 (dān wèi zhèng fāng xíng) | 边长为1的正方形", jp: "単位正方形 (たんいせいほうけい) | 辺の長さ가1의 正方形" },
+      { word: "grid", pron: "/ɡrɪd/", def: "A pattern of <span class='def-keyword'>straight lines</span> that cross each other.", kr: "격자 | 가로세로 선이 교차하는 바둑판 무늬", cn: "网格 (wǎng gé) | 相交的直线图案", jp: "方眼 (ほうがん) | 縦横의 線が交差하는 網目模様" },
+      { word: "dimension", pron: "/dɪˈmɛnʃən/", def: "A measurement of length in <span class='def-keyword'>one direction</span> (1D, 2D, 3D).", kr: "차원 | 길이를 재는 방향의 수 (예: 2차원, 3차원)", cn: "维度 (wéi dù) | 一个方向上的长度测量", jp: "次元 (じげん) | 長さを測る方向의 数" }
+    ];
+
+    let mainDeck = [];
+    let reviewDeck = []; // [선생님 요청] 틀린 단어 5개를 쌓아둘 오답 전용 바구니
+    let isReviewMode = false;
+    let currentCorrectAnswer = null;
+    let correctCount = 0;
+    let editableInputs = [];
+
+    function initDeck() {
+      mainDeck = [...quizData];
+      for (let i = mainDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [mainDeck[i], mainDeck[j]] = [mainDeck[j], mainDeck[i]];
+      }
+    }
+
+    function generateQuestion() {
+      document.getElementById("nextBtn").classList.add("hidden");
+      document.getElementById("checkBtn").classList.remove("hidden");
+      document.getElementById("feedbackMessage").innerHTML = "";
+
+      // [선생님 요청 2] 오답 바구니가 5개가 되면 리뷰 모드로 자동 전환강제
+      if (reviewDeck.length >= 5 && !isReviewMode) {
+        isReviewMode = true;
+        document.getElementById("modeBadge").classList.remove("hidden");
+      }
+
+      if (isReviewMode) {
+        if (reviewDeck.length === 0) {
+          isReviewMode = false;
+          document.getElementById("modeBadge").classList.add("hidden");
+          alert("✨ Great job! You cleared all review words. Back to normal cards.");
+          
+          if (mainDeck.length === 0) initDeck();
+          currentCorrectAnswer = mainDeck.pop();
+        } else {
+          // 오답 풀 안에서 무작위 선택하여 풀게 함
+          currentCorrectAnswer = reviewDeck[Math.floor(Math.random() * reviewDeck.length)];
+        }
+      } else {
+        if (mainDeck.length === 0) {
+          initDeck();
+          alert("🎉 All 69 words completed! Re-shuffling for a new round.");
+        }
+        currentCorrectAnswer = mainDeck.pop();
+      }
+
+      const targetWord = currentCorrectAnswer.word.toLowerCase();
+
+      // [요청 1 & 3] 뜻 정보 및 발음기호 바인딩
+      document.getElementById("meaningKr").textContent = currentCorrectAnswer.kr;
+      document.getElementById("meaningCn").textContent = currentCorrectAnswer.cn;
+      document.getElementById("meaningJp").textContent = currentCorrectAnswer.jp;
+      document.getElementById("englishDef").innerHTML = currentCorrectAnswer.def;
+      document.getElementById("questionPron").textContent = currentCorrectAnswer.pron;
+
+      // 타이핑 입력 그리드 바인딩
+      const gridContainer = document.getElementById("spellingGridContainer");
+      gridContainer.innerHTML = "";
+      editableInputs = [];
+
+      const wordParts = targetWord.split(" ");
+      wordParts.forEach((part, partIdx) => {
+        const wordBlock = document.createElement("div");
+        wordBlock.className = "flex flex-row gap-1 mx-1.5 my-1";
+
+        for (let i = 0; i < part.length; i++) {
+          const char = part[i];
+
+          if (/[a-z0-9]/.test(char)) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.maxLength = 1;
+            input.className = "w-9 h-11 sm:w-11 sm:h-14 text-center text-lg sm:text-xl font-bold bg-white border-2 border-slate-300 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 uppercase outline-none transition-all lowercase";
+            input.dataset.answerChar = char;
+
+            input.addEventListener("input", function() {
+              this.value = this.value.toLowerCase();
+              if (this.value.length === 1) {
+                const currentIdx = editableInputs.indexOf(this);
+                if (currentIdx < editableInputs.length - 1) {
+                  editableInputs[currentIdx + 1].focus();
+                }
+              }
+            });
+
+            input.addEventListener("keydown", function(e) {
+              const currentIdx = editableInputs.indexOf(this);
+              if (e.key === "Backspace" && this.value.length === 0 && currentIdx > 0) {
+                editableInputs[currentIdx - 1].focus();
+                editableInputs[currentIdx - 1].value = "";
+              } else if (e.key === "Enter") {
+                checkSpelling();
+              }
+            });
+
+            wordBlock.appendChild(input);
+            editableInputs.push(input);
+          } else {
+            const specialSpan = document.createElement("span");
+            specialSpan.className = "w-6 h-11 sm:h-14 flex items-center justify-center text-slate-400 font-bold text-lg";
+            specialSpan.textContent = char;
+            wordBlock.appendChild(specialSpan);
+          }
+        }
+        gridContainer.appendChild(wordBlock);
+
+        if (partIdx < wordParts.length - 1) {
+          const spaceSpacer = document.createElement("div");
+          spaceSpacer.className = "w-4 sm:w-6 h-4";
+          gridContainer.appendChild(spaceSpacer);
+        }
+      });
+
+      if (editableInputs.length > 0) {
+        setTimeout(() => editableInputs[0].focus(), 100);
+      }
+
+      speakCurrentWord();
+      updateScoreboard();
+    }
+
+    function checkSpelling() {
+      let isAllCorrect = true;
+      const feedbackEl = document.getElementById("feedbackMessage");
+
+      editableInputs.forEach((input) => {
+        const correctLetter = input.dataset.answerChar;
+        const userLetter = input.value.trim().toLowerCase();
+
+        if (userLetter !== correctLetter) {
+          isAllCorrect = false;
+          input.classList.remove("border-slate-300", "focus:border-indigo-500");
+          input.classList.add("bg-rose-50", "border-rose-500", "text-rose-600", "animate-shake");
+
+          // 틀린 문자만 1.1초 뒤 사라지게 조치
+          setTimeout(() => {
+            input.value = "";
+            input.classList.remove("bg-rose-50", "border-rose-500", "text-rose-600", "animate-shake");
+            input.classList.add("border-slate-300");
+          }, 1100);
+        } else {
+          input.classList.remove("border-slate-300");
+          input.classList.add("bg-emerald-50", "border-emerald-500", "text-emerald-700");
+        }
+      });
+
+      if (isAllCorrect) {
+        // 맞춘 경우 오답 덱 목록에 있던 단어였다면 안전하게 제거
+        if (isReviewMode) {
+          reviewDeck = reviewDeck.filter(item => item.word !== currentCorrectAnswer.word);
+        }
+        correctCount++;
+        feedbackEl.innerHTML = "<span class='text-emerald-600 font-black'>✓ Excellent! Correct Answer.</span>";
+        document.getElementById("checkBtn").classList.add("hidden");
+        document.getElementById("nextBtn").classList.remove("hidden");
+        document.getElementById("nextBtn").focus();
+      } else {
+        feedbackEl.innerHTML = "<span class='text-rose-500 font-bold'>✗ Some letters are incorrect. Try again!</span>";
+        
+        // 현재 단어가 오답 바구니에 아직 들어있지 않다면 새롭게 저장
+        const insideReview = reviewDeck.some(item => item.word === currentCorrectAnswer.word);
+        if (!insideReview) {
+          reviewDeck.push(currentCorrectAnswer);
+        }
+
+        // 복원 포커스 유도
+        setTimeout(() => {
+          const firstEmpty = editableInputs.find(input => input.value === "");
+          if (firstEmpty) firstEmpty.focus();
+        }, 1150);
+      }
+
+      updateScoreboard();
+    }
+
+    function updateScoreboard() {
+      document.getElementById("quizProgress").innerHTML = `REMAINING: ${mainDeck.length} | SCORE: ${correctCount}`;
+      
+      const revCounterEl = document.getElementById("reviewCounter");
+      revCounterEl.textContent = `INCORRECT BOX: ${reviewDeck.length} / 5`;
+      
+      // 오답 상자 개수에 따라 강조 색 변경
+      if(reviewDeck.length >= 5) {
+        revCounterEl.className = "text-rose-600 font-black text-[12px] uppercase animate-pulse";
+      } else {
+        revCounterEl.className = "text-slate-400 font-semibold text-[11px]";
+      }
+    }
+
+    function speakCurrentWord() {
+      if ('speechSynthesis' in window && currentCorrectAnswer) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(currentCorrectAnswer.word);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.8;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    window.onload = () => {
+      initDeck();
+      generateQuestion();
+    };
+  </script>
+
+</body>
+</html>
